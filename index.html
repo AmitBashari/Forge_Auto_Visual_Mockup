@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Forge CSS Mockup</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+        }
+
+        #mobile-container {
+            width: 350px;
+            height: 600px;
+            background-color: #e0f7fa;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #0f172a;
+        }
+
+        #forge-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 40px;
+            position: relative;
+        }
+
+        /* ====== FORGE BASE ====== */
+        #forge-base {
+            position: relative;
+            width: 220px;
+            height: 110px;
+            z-index: 5;
+            transition: transform 0.05s ease;
+        }
+
+        .forge-top {
+            width: 200px;
+            height: 54px;
+            background: radial-gradient(ellipse at center, #737373 0%, #404040 100%);
+            border-radius: 50%;
+            border: 2px solid #171717;
+            position: absolute;
+            top: 0;
+            left: 10px;
+            z-index: 3;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.5);
+        }
+
+        .forge-middle {
+            width: 210px;
+            height: 58px;
+            background: #525252;
+            border-radius: 50%;
+            border: 2px solid #171717;
+            position: absolute;
+            top: 20px;
+            left: 5px;
+            z-index: 2;
+        }
+
+        .forge-bottom {
+            width: 220px;
+            height: 64px;
+            background: #404040;
+            border-radius: 50%;
+            border: 2px solid #171717;
+            position: absolute;
+            top: 42px;
+            left: 0;
+            z-index: 1;
+            box-shadow: 0 10px 10px rgba(0,0,0,0.3);
+        }
+
+
+
+        /* ====== GEMS ROW ====== 
+           Compact on the left side of forge. Gems overlap slightly
+           like the reference image, staying clear of the center badge. */
+        .gems-row {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            z-index: 6;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .gem-slot {
+            position: relative;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: filter 0.3s ease;
+        }
+        .gem-slot:active { transform: scale(0.92); }
+
+        /* Overlap via negative margins + stagger: green highest, blue mid, orange lowest */
+        .gem-slot:nth-child(1) { z-index: 8; margin-right: -8px; margin-bottom: 8px; }
+        .gem-slot:nth-child(2) { z-index: 7; margin-right: -8px; margin-bottom: 3px; }
+        .gem-slot:nth-child(3) { z-index: 6; margin-bottom: 0px; }
+
+        .gem-icon {
+            width: 34px;
+            height: 34px;
+            filter: drop-shadow(1px 3px 3px rgba(0,0,0,0.5));
+            transition: filter 0.4s ease;
+        }
+
+        /* Counter text BELOW the gem */
+        .gem-counter {
+            margin-top: 0px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #999;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            line-height: 1;
+            text-align: center;
+        }
+
+        /* ---- SELECTED gem: nice static glow, no animation ---- */
+        .gem-slot.selected .gem-icon {
+            filter:
+                drop-shadow(1px 3px 3px rgba(0,0,0,0.4))
+                drop-shadow(0 0 5px var(--glow))
+                drop-shadow(0 0 10px var(--glow));
+        }
+        .gem-slot.selected .gem-counter {
+            color: #e2e2e2;
+        }
+
+        /* ---- AUTO-GLOW: stronger glow, still no bouncing ---- */
+        .gem-slot.auto-glow .gem-icon {
+            filter:
+                drop-shadow(1px 3px 3px rgba(0,0,0,0.4))
+                drop-shadow(0 0 8px var(--glow))
+                drop-shadow(0 0 18px var(--glow))
+                drop-shadow(0 0 30px var(--glow-soft));
+            animation: glow-breathe 1.6s ease-in-out infinite;
+        }
+        .gem-slot.auto-glow .gem-counter {
+            color: var(--glow);
+            text-shadow: 0 0 6px var(--glow-soft), 0 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* Gentle glow intensity breathing — no movement, just brightness */
+        @keyframes glow-breathe {
+            0%, 100% {
+                filter:
+                    drop-shadow(1px 3px 3px rgba(0,0,0,0.4))
+                    drop-shadow(0 0 8px var(--glow))
+                    drop-shadow(0 0 18px var(--glow))
+                    drop-shadow(0 0 30px var(--glow-soft));
+            }
+            50% {
+                filter:
+                    drop-shadow(1px 3px 3px rgba(0,0,0,0.4))
+                    drop-shadow(0 0 12px var(--glow))
+                    drop-shadow(0 0 26px var(--glow))
+                    drop-shadow(0 0 40px var(--glow-soft));
+            }
+        }
+
+        .gem-green  { --glow: #4ade80; --glow-soft: rgba(74,222,128,0.4); }
+        .gem-blue   { --glow: #60a5fa; --glow-soft: rgba(96,165,250,0.4); }
+        .gem-orange { --glow: #fb923c; --glow-soft: rgba(251,146,60,0.4); }
+
+
+        /* ====== FORGE LEVEL BADGE ====== */
+        .forge-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 32px;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .badge-diamond {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #fde047 0%, #facc15 40%, #eab308 70%, #ca8a04 100%);
+            border: 2px solid #171717;
+            border-radius: 4px;
+            transform: rotate(45deg);
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.2), 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .badge-number {
+            position: absolute;
+            font-weight: 900;
+            font-size: 17px;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            z-index: 2;
+            line-height: 1;
+        }
+
+
+        /* ====== GEAR / AUTO BUTTON ====== 
+           Much more visible active state */
+        .forge-gear-btn {
+            position: absolute;
+            bottom: 8px;
+            right: -8px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2.5px solid #555;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 40% 35%, #5a5a5a, #3a3a3a 60%, #2a2a2a);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.5), inset 0 1px 3px rgba(255,255,255,0.08);
+            z-index: 10;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .forge-gear-btn:active { transform: scale(0.9); }
+
+        .gear-svg {
+            width: 24px;
+            height: 24px;
+            opacity: 0.5;
+            transition: opacity 0.3s ease, filter 0.3s ease;
+        }
+
+        .auto-label {
+            position: absolute;
+            bottom: -15px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #666;
+            letter-spacing: 0.5px;
+            transition: color 0.3s, text-shadow 0.3s;
+            white-space: nowrap;
+        }
+
+        /* ---- ACTIVE: bright glow ring, visible spin ---- */
+        .forge-gear-btn.active {
+            border-color: #93c5fd;
+            background: radial-gradient(circle at 40% 35%, #4a5a7a, #2e3a5a 60%, #1e2a4a);
+            box-shadow:
+                0 3px 8px rgba(0,0,0,0.5),
+                inset 0 1px 3px rgba(255,255,255,0.15),
+                0 0 10px rgba(96,165,250,0.5),
+                0 0 25px rgba(96,165,250,0.3),
+                0 0 50px rgba(96,165,250,0.15);
+        }
+        .forge-gear-btn.active .gear-svg {
+            opacity: 1;
+            animation: spin 2s linear infinite;
+            filter: drop-shadow(0 0 4px rgba(147,197,253,0.8)) drop-shadow(0 0 8px rgba(96,165,250,0.5));
+        }
+        .forge-gear-btn.active .auto-label {
+            color: #93c5fd;
+            text-shadow: 0 0 8px rgba(96,165,250,0.5);
+        }
+
+        /* Pulsing glow ring on the button itself */
+        .forge-gear-btn.active::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(96,165,250,0.4);
+            animation: ring-pulse 1.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        @keyframes ring-pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.12); }
+        }
+
+
+        /* ====== SPARKLE ====== */
+        .sparkle {
+            position: absolute;
+            bottom: 4px;
+            right: -28px;
+            width: 8px;
+            height: 8px;
+            z-index: 6;
+            opacity: 0.3;
+        }
+        .sparkle::before, .sparkle::after {
+            content: ''; position: absolute; background: #aaa; border-radius: 1px;
+        }
+        .sparkle::before { width: 2px; height: 8px; top: 0; left: 3px; }
+        .sparkle::after  { width: 8px; height: 2px; top: 3px; left: 0; }
+
+
+        /* ====== PARTICLE LAYER ====== */
+        #particle-layer {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .loot-drop {
+            position: absolute;
+            left: 50%;
+            font-weight: bold;
+            font-size: 18px;
+            z-index: 25;
+            animation:
+                arc-x 0.7s cubic-bezier(0.2, 0, 0.8, 1) forwards,
+                arc-y 0.7s cubic-bezier(0.4, 0, 0.8, 1) forwards;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        @keyframes arc-x {
+            to { transform: translateX(var(--target-x)); }
+        }
+        @keyframes arc-y {
+            0%  { bottom: 120px; }
+            30% { bottom: 170px; }
+            90% { bottom: 30px; opacity: 1; }
+            100%{ bottom: 30px; opacity: 0; }
+        }
+
+        /* ====== DEBUG BAR ====== */
+        .debug-bar {
+            position: absolute;
+            top: 8px; left: 8px; right: 8px;
+            background: rgba(0,0,0,0.55);
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: #94a3b8;
+            font-size: 11px;
+            text-align: center;
+            z-index: 50;
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+        }
+        .debug-bar strong { color: #facc15; }
+        .debug-bar .state { color: #86efac; }
+    </style>
+</head>
+<body>
+
+<div id="mobile-container">
+    <div id="forge-area">
+        <div id="particle-layer"></div>
+
+        <div class="debug-bar">
+            Tap <strong>gem</strong> to select · Tap <strong>gear</strong> for Auto
+            <br><span class="state" id="stateDisplay">No gem selected · Auto OFF</span>
+        </div>
+
+        <div id="forge-base">
+            <div class="forge-top"></div>
+            <div class="forge-middle"></div>
+            <div class="forge-bottom"></div>
+
+            <!-- Gems: front-left of forge -->
+            <div class="gems-row">
+
+                <!-- Green -->
+                <div class="gem-slot gem-green" data-gem="green" onclick="selectGem(this)">
+                    <svg class="gem-icon" viewBox="0 0 60 60">
+                        <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#6eff6e"/>
+                            <stop offset="35%" stop-color="#33bb33"/>
+                            <stop offset="70%" stop-color="#1a881a"/>
+                            <stop offset="100%" stop-color="#0e5a0e"/>
+                        </linearGradient></defs>
+                        <polygon points="30,4 54,22 48,52 12,52 6,22" fill="url(#gg)" stroke="#1a6a1a" stroke-width="2.5"/>
+                        <polygon points="30,4 54,22 30,30 6,22" fill="rgba(255,255,255,0.18)"/>
+                        <polygon points="30,30 54,22 48,52 12,52 6,22" fill="rgba(0,0,0,0.12)"/>
+                    </svg>
+                    <div class="gem-counter">12</div>
+                </div>
+
+                <!-- Blue -->
+                <div class="gem-slot gem-blue" data-gem="blue" onclick="selectGem(this)">
+                    <svg class="gem-icon" viewBox="0 0 60 60">
+                        <defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#66ccff"/>
+                            <stop offset="35%" stop-color="#3399ee"/>
+                            <stop offset="70%" stop-color="#1a66cc"/>
+                            <stop offset="100%" stop-color="#0e3388"/>
+                        </linearGradient></defs>
+                        <polygon points="30,2 56,20 50,54 10,54 4,20" fill="url(#gb)" stroke="#1a3a8a" stroke-width="2.5"/>
+                        <polygon points="30,2 56,20 30,28 4,20" fill="rgba(255,255,255,0.2)"/>
+                        <polygon points="30,28 56,20 50,54 10,54 4,20" fill="rgba(0,0,0,0.12)"/>
+                    </svg>
+                    <div class="gem-counter">7</div>
+                </div>
+
+                <!-- Orange -->
+                <div class="gem-slot gem-orange" data-gem="orange" onclick="selectGem(this)">
+                    <svg class="gem-icon" viewBox="0 0 60 60">
+                        <defs><linearGradient id="go" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#ffcc55"/>
+                            <stop offset="35%" stop-color="#ee9922"/>
+                            <stop offset="70%" stop-color="#cc6a11"/>
+                            <stop offset="100%" stop-color="#884400"/>
+                        </linearGradient></defs>
+                        <polygon points="30,6 52,24 46,52 14,52 8,24" fill="url(#go)" stroke="#773a0e" stroke-width="2.5"/>
+                        <polygon points="30,6 52,24 30,30 8,24" fill="rgba(255,255,255,0.18)"/>
+                        <polygon points="30,30 52,24 46,52 14,52 8,24" fill="rgba(0,0,0,0.14)"/>
+                    </svg>
+                    <div class="gem-counter">3</div>
+                </div>
+
+            </div>
+
+            <!-- Forge Level Badge -->
+            <div class="forge-badge">
+                <div class="badge-diamond"></div>
+                <span class="badge-number">4</span>
+            </div>
+
+            <!-- Gear / Auto toggle -->
+            <div class="forge-gear-btn" id="gearBtn" onclick="toggleAutoGear()">
+                <svg class="gear-svg" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="2.8" fill="#aaa"/>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1.08-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1.08 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001.08 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1.08z"
+                        stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="auto-label">Auto</span>
+            </div>
+
+            <div class="sparkle"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedGem = null;
+    let autoGearActive = false;
+    let autoInterval = null;
+    const particleLayer = document.getElementById('particle-layer');
+    const forgeBase = document.getElementById('forge-base');
+
+    function spawnLoot(text, extraClass) {
+        const el = document.createElement('div');
+        el.textContent = text;
+        el.className = 'loot-drop';
+        if (extraClass) el.classList.add(extraClass);
+        const targetX = (Math.random() - 0.5) * 140;
+        el.style.setProperty('--target-x', `${targetX}px`);
+        particleLayer.appendChild(el);
+        setTimeout(() => el.remove(), 700);
+    }
+
+    function forgeStrike() {
+        // Bump the forge
+        forgeBase.style.transform = 'scale(0.96) translateY(4px)';
+        setTimeout(() => forgeBase.style.transform = '', 100);
+
+        // Spawn XP + coin with slight delay
+        spawnLoot('XP');
+        setTimeout(() => spawnLoot('🪙'), 60);
+    }
+
+    function selectGem(el) {
+        const wasSelected = el.classList.contains('selected');
+
+        // Deselect all
+        document.querySelectorAll('.gem-slot').forEach(g => {
+            g.classList.remove('selected', 'auto-glow');
+        });
+
+        if (!wasSelected) {
+            el.classList.add('selected');
+            if (autoGearActive) el.classList.add('auto-glow');
+            selectedGem = el.dataset.gem;
+        } else {
+            selectedGem = null;
+        }
+        updateDebug();
+    }
+
+    function toggleAutoGear() {
+        autoGearActive = !autoGearActive;
+        const gearBtn = document.getElementById('gearBtn');
+        gearBtn.classList.toggle('active', autoGearActive);
+
+        if (autoGearActive) {
+            // If no gem selected, auto-select green
+            if (!selectedGem) {
+                const greenGem = document.querySelector('.gem-slot.gem-green');
+                greenGem.classList.add('selected', 'auto-glow');
+                selectedGem = 'green';
+            } else {
+                const sel = document.querySelector('.gem-slot.selected');
+                if (sel) sel.classList.add('auto-glow');
+            }
+            // Start consuming cores every 1.5s
+            startAutoConsume();
+        } else {
+            stopAutoConsume();
+            // Remove auto-glow but keep selected
+            document.querySelectorAll('.gem-slot').forEach(g => {
+                g.classList.remove('auto-glow');
+            });
+        }
+        updateDebug();
+    }
+
+    function startAutoConsume() {
+        stopAutoConsume(); // clear any existing
+        autoInterval = setInterval(() => {
+            const sel = document.querySelector('.gem-slot.selected');
+            if (!sel) { stopAutoAndReset(); return; }
+
+            const counterEl = sel.querySelector('.gem-counter');
+            let count = parseInt(counterEl.textContent);
+            count--;
+
+            if (count <= 0) {
+                counterEl.textContent = '0';
+                // Brief flash on the counter
+                counterEl.style.color = '#ff4444';
+                setTimeout(() => counterEl.style.color = '', 300);
+                stopAutoAndReset();
+                return;
+            }
+
+            counterEl.textContent = count;
+
+            // Forge strike visual: bump + loot drops
+            forgeStrike();
+
+            // Quick pulse feedback on consume
+            sel.style.transition = 'transform 0.1s ease';
+            sel.style.transform = 'scale(0.92)';
+            setTimeout(() => { sel.style.transform = ''; }, 120);
+
+        }, 1500);
+    }
+
+    function stopAutoConsume() {
+        if (autoInterval) {
+            clearInterval(autoInterval);
+            autoInterval = null;
+        }
+    }
+
+    function stopAutoAndReset() {
+        stopAutoConsume();
+        autoGearActive = false;
+        document.getElementById('gearBtn').classList.remove('active');
+        document.querySelectorAll('.gem-slot').forEach(g => {
+            g.classList.remove('auto-glow');
+        });
+        updateDebug();
+    }
+
+    function updateDebug() {
+        const g = selectedGem
+            ? `${selectedGem[0].toUpperCase() + selectedGem.slice(1)} selected`
+            : 'No gem selected';
+        const a = autoGearActive ? 'Auto ON' : 'Auto OFF';
+        document.getElementById('stateDisplay').textContent = `${g} · ${a}`;
+    }
+</script>
+
+</body>
+</html>
